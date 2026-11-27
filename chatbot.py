@@ -1,3 +1,4 @@
+
 import logging
 
 from threading import Lock
@@ -16,7 +17,8 @@ from database import (
 
 from chamados import (
     criar_tabela_chamados,
-    listar_chamados
+    listar_chamados,
+    consultar_chamado
 )
 
 from atendimento import processar_atendimento
@@ -49,7 +51,9 @@ def inicio():
         "status": "online",
         "triagem_inteligente": True,
         "memoria_permanente": True,
-        "painel_atendimento": True
+        "painel_atendimento": True,
+        "consulta_individual": True,
+        "interface_detalhes": True
     })
 
 
@@ -57,6 +61,18 @@ def inicio():
 def painel():
 
     return render_template("painel.html")
+
+
+@app.route("/detalhes", methods=["GET"])
+def pagina_detalhes():
+
+    resposta = app.make_response(
+        render_template("detalhes.html")
+    )
+
+    resposta.headers["Cache-Control"] = "no-store"
+
+    return resposta
 
 
 @app.route("/api/chamados", methods=["GET"])
@@ -97,6 +113,41 @@ def consultar_chamados():
 
         return jsonify({
             "erro": "Não foi possível consultar os chamados"
+        }), 500
+
+
+@app.route(
+    "/api/chamados/<chamado_id>",
+    methods=["GET"]
+)
+def detalhes_chamado(chamado_id):
+
+    try:
+
+        chamado = consultar_chamado(
+            chamado_id
+        )
+
+        if chamado is None:
+
+            return jsonify({
+                "erro": "Chamado não encontrado"
+            }), 404
+
+        resposta = jsonify(chamado)
+
+        resposta.headers["Cache-Control"] = "no-store"
+
+        return resposta, 200
+
+    except Exception:
+
+        app.logger.exception(
+            "Erro ao consultar detalhes do chamado"
+        )
+
+        return jsonify({
+            "erro": "Não foi possível consultar o chamado"
         }), 500
 
 
@@ -226,12 +277,15 @@ if __name__ == "__main__":
     print("Memoria permanente: ATIVA")
     print("Inteligencia artificial: Ollama")
     print("Painel de atendimento: ATIVO")
+    print("Consulta individual: ATIVA")
+    print("Interface de detalhes: ATIVA")
 
     print("\nACESSOS DISPONIVEIS")
 
     print("Servidor: http://127.0.0.1:5000")
     print("Painel:   http://127.0.0.1:5000/painel")
     print("API:      http://127.0.0.1:5000/api/chamados")
+    print("Detalhes: http://127.0.0.1:5000/detalhes?id=ID")
 
     print("\nAguardando mensagens...")
     print("=" * 50)

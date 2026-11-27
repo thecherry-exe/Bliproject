@@ -69,7 +69,6 @@ def salvar_chamado(
                 criado_em,
                 atualizado_em
             )
-
             VALUES (?, ?, ?, ?, ?, ?, ?, ?)
 
             ON CONFLICT(id)
@@ -81,6 +80,7 @@ def salvar_chamado(
                 atualizado_em = excluded.atualizado_em
 
             WHERE chamados.telefone = excluded.telefone
+
         """, (
             chamado_id,
             telefone,
@@ -114,11 +114,7 @@ def carregar_atendimento(
 
         return None, None
 
-    chamado_id = registro[0]
-
-    atendimento = json.loads(registro[1])
-
-    return chamado_id, atendimento
+    return registro[0], json.loads(registro[1])
 
 
 def listar_chamados(
@@ -163,132 +159,204 @@ def listar_chamados(
     ]
 
 
-if __name__ == "__main__":
+def consultar_chamado(
+    chamado_id,
+    db_path=DB_PATH
+):
 
-    from triagem import criar_atendimento
+    with closing(sqlite3.connect(db_path)) as db, db:
 
-    print("=" * 45)
-    print("BLIP - MEMORIA PERMANENTE")
-    print("=" * 45)
+        db.row_factory = sqlite3.Row
+
+        registro = db.execute("""
+            SELECT
+                id,
+                telefone,
+                categoria,
+                status,
+                resumo,
+                dados,
+                criado_em,
+                atualizado_em
+            FROM chamados
+            WHERE id = ?
+        """, (chamado_id,)).fetchone()
+
+    if registro is None:
+
+        return None
+
+    chamado = dict(registro)
+
+    dados = json.loads(
+        chamado.pop("dados")
+    )
+
+    chamado["historico"] = dados.get(
+        "historico",
+        []
+    )
+
+    chamado["informacoes"] = dados.get(
+        "informacoes",
+        {}
+    )
+
+    chamado["perguntas"] = dados.get(
+        "perguntas",
+        0
+    )
+
+    chamado["perguntas_realizadas"] = dados.get(
+        "perguntas_realizadas",
+        []
+    )
+
+    chamado["motivo_encaminhamento"] = dados.get(
+        "motivo_encaminhamento"
+    )
+
+    return chamado
+
+
+def testar_consulta_individual():
+
+    print("=" * 50)
+    print("BLIP - TESTE DE CONSULTA INDIVIDUAL")
+    print("=" * 50)
 
     with TemporaryDirectory() as pasta:
 
-        banco_teste = Path(pasta) / "teste.db"
+        banco_teste = (
+            Path(pasta) / "teste_chamados.db"
+        )
 
         criar_tabela_chamados(banco_teste)
 
-        telefone_a = "cliente_teste_a"
+        atendimento = {
 
-        telefone_b = "cliente_teste_b"
+            "status": "aguardando_humano",
 
-        atendimento_a = criar_atendimento()
+            "categoria": "chatbot_automacao",
 
-        atendimento_a["categoria"] = "financeiro"
+            "perguntas": 1,
 
-        atendimento_a["informacoes"] = {
-            "descricao_inicial": "Cobranca duplicada."
+            "perguntas_realizadas": [
+                "Em qual canal o problema acontece?"
+            ],
+
+            "pergunta_pendente": None,
+
+            "informacoes": {
+
+                "descricao_inicial":
+                    "Meu chatbot parou de funcionar.",
+
+                "Em qual canal o problema acontece?":
+                    "WhatsApp"
+
+            },
+
+            "historico": [
+
+                {
+                    "role": "user",
+                    "content":
+                        "Meu chatbot parou de funcionar."
+                },
+
+                {
+                    "role": "assistant",
+                    "content":
+                        "Em qual canal o problema acontece?"
+                },
+
+                {
+                    "role": "user",
+                    "content": "WhatsApp"
+                }
+
+            ],
+
+            "motivo_encaminhamento":
+                "Triagem concluída",
+
+            "resumo":
+                "Cliente relata falha no chatbot do WhatsApp."
+
         }
 
-        atendimento_a["status"] = "aguardando_humano"
-
-        atendimento_a["resumo"] = (
-            "Cliente relata cobranca duplicada."
-        )
-
-        atendimento_b = criar_atendimento()
-
-        atendimento_b["categoria"] = "chatbot_automacao"
-
-        atendimento_b["informacoes"] = {
-            "descricao_inicial": "Chatbot nao responde."
-        }
-
-        id_a = salvar_chamado(
-            telefone_a,
-            atendimento_a,
+        chamado_id = salvar_chamado(
+            "contato_teste",
+            atendimento,
             db_path=banco_teste
         )
 
-        id_b = salvar_chamado(
-            telefone_b,
-            atendimento_b,
+        chamado = consultar_chamado(
+            chamado_id,
             db_path=banco_teste
         )
 
-        print("\n[OK] Dois chamados registrados.")
+        assert chamado is not None
 
-        del atendimento_a
-        del atendimento_b
+        assert chamado["id"] == chamado_id
 
-        id_recuperado, recuperado = carregar_atendimento(
-            telefone_a,
-            banco_teste
+        assert chamado["telefone"] == "contato_teste"
+
+        assert chamado["status"] == "aguardando_humano"
+
+        assert chamado["categoria"] == "chatbot_automacao"
+
+        print("[OK] Consulta individual")
+
+        assert chamado["historico"] == atendimento["historico"]
+
+        print("[OK] Historico da conversa")
+
+        assert chamado["informacoes"] == atendimento["informacoes"]
+
+        assert chamado["perguntas"] == 1
+
+        assert (
+            chamado["perguntas_realizadas"]
+            == atendimento["perguntas_realizadas"]
         )
 
-        assert id_recuperado == id_a
+        print("[OK] Informacoes da triagem")
 
-        assert recuperado["categoria"] == "financeiro"
+        assert chamado["resumo"] == atendimento["resumo"]
 
-        assert recuperado["status"] == "aguardando_humano"
+        print("[OK] Resumo do atendimento")
 
-        print("[OK] Atendimento recuperado do SQLite.")
-
-        id_recuperado_b, recuperado_b = carregar_atendimento(
-            telefone_b,
-            banco_teste
+        assert (
+            chamado["motivo_encaminhamento"]
+            == "Triagem concluída"
         )
 
-        assert id_recuperado_b == id_b
+        print("[OK] Motivo do encaminhamento")
 
-        assert recuperado_b["categoria"] == "chatbot_automacao"
-
-        print("[OK] Historicos individuais preservados.")
-
-        recuperado["informacoes"]["periodo"] = "Novembro"
-
-        salvar_chamado(
-            telefone_a,
-            recuperado,
-            chamado_id=id_a,
+        assert consultar_chamado(
+            "chamado_inexistente",
             db_path=banco_teste
-        )
+        ) is None
 
-        _, atualizado = carregar_atendimento(
-            telefone_a,
-            banco_teste
-        )
+        print("[OK] Tratamento de chamado inexistente")
 
-        assert atualizado["informacoes"]["periodo"] == "Novembro"
+        print("\nDETALHES DO CHAMADO:\n")
 
-        assert len(
-            listar_chamados(db_path=banco_teste)
-        ) == 2
+        print(json.dumps(
+            chamado,
+            ensure_ascii=False,
+            indent=4
+        ))
 
-        print("[OK] Chamado atualizado sem duplicacao.")
+    print("\n[OK] Banco temporario removido")
 
-        pendentes = listar_chamados(
-            status="aguardando_humano",
-            db_path=banco_teste
-        )
+    print("=" * 50)
+    print("TODOS OS TESTES FORAM APROVADOS")
+    print("=" * 50)
 
-        assert len(pendentes) == 1
 
-        assert pendentes[0]["id"] == id_a
+if __name__ == "__main__":
 
-        print("[OK] Filtro de chamados pendentes funcionando.")
-
-        print("\nCHAMADOS AGUARDANDO ATENDIMENTO")
-        print("-" * 45)
-
-        for chamado in pendentes:
-
-            print("ID:", chamado["id"])
-            print("Contato:", chamado["telefone"])
-            print("Categoria:", chamado["categoria"])
-            print("Status:", chamado["status"])
-            print("Resumo:", chamado["resumo"])
-
-        print("\nTODOS OS TESTES APROVADOS!")
-
-    print("\nBanco temporario removido.")
-    print("Banco de producao preservado.")
+    testar_consulta_individual()

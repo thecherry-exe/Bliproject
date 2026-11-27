@@ -1,0 +1,923 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Blip | Detalhes do chamado</title>
+
+    <style>
+
+        :root {
+            --azul: #0095ff;
+            --fundo: #f4f6fa;
+            --texto: #202c3c;
+            --cinza: #68778d;
+            --borda: #e2e8f0;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: var(--fundo);
+            color: var(--texto);
+        }
+
+        header {
+            background: #172b4d;
+            color: white;
+            padding: 22px 32px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 16px;
+            flex-wrap: wrap;
+        }
+
+        .logo {
+            font-size: 32px;
+            font-weight: bold;
+            color: #47b5ff;
+        }
+
+        .subtitulo {
+            font-size: 13px;
+            color: #cbd5e1;
+            margin-top: 5px;
+        }
+
+        .conexao {
+            font-size: 13px;
+            color: #cbd5e1;
+        }
+
+        main {
+            max-width: 1400px;
+            margin: auto;
+            padding: 32px;
+        }
+
+        .voltar {
+            display: inline-block;
+            text-decoration: none;
+            color: #007acc;
+            font-size: 14px;
+            margin-bottom: 24px;
+        }
+
+        .titulo {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-bottom: 24px;
+        }
+
+        h1 {
+            font-size: 26px;
+        }
+
+        h2 {
+            font-size: 18px;
+        }
+
+        .status {
+            display: inline-block;
+            padding: 8px 14px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: bold;
+            background: #e2e8f0;
+        }
+
+        .em_triagem {
+            background: #dbeafe;
+            color: #1d4ed8;
+        }
+
+        .aguardando_humano {
+            background: #fef3c7;
+            color: #92400e;
+        }
+
+        .em_atendimento {
+            background: #ede9fe;
+            color: #6d28d9;
+        }
+
+        .finalizado {
+            background: #dcfce7;
+            color: #166534;
+        }
+
+        .layout {
+            display: grid;
+            grid-template-columns: 360px minmax(0, 1fr);
+            gap: 24px;
+            align-items: start;
+        }
+
+        .coluna {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .card {
+            background: white;
+            border: 1px solid var(--borda);
+            border-radius: 12px;
+            overflow: hidden;
+        }
+
+        .card-titulo {
+            padding: 20px;
+            border-bottom: 1px solid var(--borda);
+        }
+
+        .card-conteudo {
+            padding: 20px;
+        }
+
+        .campo {
+            margin-bottom: 20px;
+        }
+
+        .campo:last-child {
+            margin-bottom: 0;
+        }
+
+        .campo label {
+            display: block;
+            font-size: 12px;
+            color: var(--cinza);
+            margin-bottom: 7px;
+        }
+
+        .campo p {
+            font-size: 14px;
+            line-height: 1.6;
+            overflow-wrap: anywhere;
+        }
+
+        .resumo {
+            font-size: 14px;
+            line-height: 1.8;
+            white-space: pre-wrap;
+            overflow-wrap: anywhere;
+        }
+
+        .pergunta {
+            padding: 14px 0;
+            border-bottom: 1px solid var(--borda);
+        }
+
+        .pergunta:first-child {
+            padding-top: 0;
+        }
+
+        .pergunta:last-child {
+            border-bottom: none;
+            padding-bottom: 0;
+        }
+
+        .pergunta strong {
+            display: block;
+            font-size: 13px;
+            line-height: 1.5;
+            margin-bottom: 8px;
+        }
+
+        .pergunta p {
+            color: var(--cinza);
+            font-size: 14px;
+            line-height: 1.6;
+            white-space: pre-wrap;
+            overflow-wrap: anywhere;
+        }
+
+        .conversa {
+            display: flex;
+            flex-direction: column;
+            gap: 18px;
+            background: #f1f5f9;
+            padding: 24px;
+            height: 560px;
+            overflow-y: auto;
+        }
+
+        .mensagem {
+            max-width: 85%;
+            border-radius: 12px;
+            padding: 14px 16px;
+            font-size: 14px;
+            line-height: 1.6;
+            overflow-wrap: anywhere;
+        }
+
+        .cliente {
+            align-self: flex-start;
+            background: white;
+            border: 1px solid var(--borda);
+        }
+
+        .bot {
+            align-self: flex-end;
+            background: #dbeafe;
+            color: #1e3a5f;
+        }
+
+        .humano {
+            align-self: flex-end;
+            background: #dcfce7;
+            color: #166534;
+        }
+
+        .autor {
+            font-size: 11px;
+            font-weight: bold;
+            margin-bottom: 7px;
+            opacity: 0.7;
+        }
+
+        .conteudo-mensagem {
+            white-space: pre-wrap;
+        }
+
+        .rodape-conversa {
+            padding: 20px;
+            border-top: 1px solid var(--borda);
+        }
+
+        textarea {
+            width: 100%;
+            min-height: 90px;
+            resize: vertical;
+            border: 1px solid var(--borda);
+            border-radius: 8px;
+            padding: 14px;
+            font-family: inherit;
+            font-size: 14px;
+        }
+
+        textarea:disabled {
+            background: #f8fafc;
+        }
+
+        .acoes {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 14px;
+        }
+
+        button {
+            padding: 12px 18px;
+            border: none;
+            border-radius: 8px;
+            font-family: inherit;
+            font-size: 13px;
+            font-weight: bold;
+        }
+
+        button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .btn-azul {
+            background: var(--azul);
+            color: white;
+        }
+
+        .btn-verde {
+            background: #16a34a;
+            color: white;
+        }
+
+        .btn-cinza {
+            background: #e2e8f0;
+            color: #334155;
+        }
+
+        .aviso {
+            color: var(--cinza);
+            font-size: 12px;
+            line-height: 1.6;
+            margin-top: 14px;
+        }
+
+        .erro {
+            background: #fee2e2;
+            color: #991b1b;
+            padding: 16px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+
+        [hidden] {
+            display: none !important;
+        }
+
+        footer {
+            text-align: center;
+            padding: 28px;
+            font-size: 12px;
+            color: var(--cinza);
+        }
+
+        @media (max-width: 900px) {
+
+            .layout {
+                grid-template-columns: 1fr;
+            }
+
+            main {
+                padding: 18px;
+            }
+
+            .conversa {
+                height: 450px;
+            }
+
+        }
+
+    </style>
+
+</head>
+
+<body>
+
+    <header>
+
+        <div>
+            <div class="logo">blip.</div>
+
+            <div class="subtitulo">
+                Central de Atendimento
+            </div>
+        </div>
+
+        <div class="conexao" id="conexao">
+            Conectando ao servidor...
+        </div>
+
+    </header>
+
+    <main>
+
+        <a href="/painel" class="voltar">
+            ← Voltar para a central de chamados
+        </a>
+
+        <div id="erro" class="erro" hidden></div>
+
+        <div class="titulo">
+
+            <h1 id="tituloChamado">
+                Carregando chamado...
+            </h1>
+
+            <span class="status" id="statusChamado">
+                Carregando
+            </span>
+
+        </div>
+
+        <div class="layout" id="layout" hidden>
+
+            <aside class="coluna">
+
+                <section class="card">
+
+                    <div class="card-titulo">
+                        <h2>Dados do chamado</h2>
+                    </div>
+
+                    <div class="card-conteudo">
+
+                        <div class="campo">
+                            <label>Identificador do contato</label>
+                            <p id="telefone">—</p>
+                        </div>
+
+                        <div class="campo">
+                            <label>Categoria</label>
+                            <p id="categoria">—</p>
+                        </div>
+
+                        <div class="campo">
+                            <label>Criado em</label>
+                            <p id="criadoEm">—</p>
+                        </div>
+
+                        <div class="campo">
+                            <label>Última atualização</label>
+                            <p id="atualizadoEm">—</p>
+                        </div>
+
+                        <div class="campo">
+                            <label>Perguntas realizadas</label>
+                            <p id="quantidadePerguntas">—</p>
+                        </div>
+
+                        <div class="campo">
+                            <label>Motivo do encaminhamento</label>
+                            <p id="motivo">—</p>
+                        </div>
+
+                    </div>
+
+                </section>
+
+                <section class="card">
+
+                    <div class="card-titulo">
+                        <h2>Resumo da inteligência artificial</h2>
+                    </div>
+
+                    <div class="card-conteudo">
+
+                        <p class="resumo" id="resumo">
+                            Resumo ainda não disponível.
+                        </p>
+
+                    </div>
+
+                </section>
+
+                <section class="card">
+
+                    <div class="card-titulo">
+                        <h2>Informações coletadas</h2>
+                    </div>
+
+                    <div class="card-conteudo"
+                         id="informacoes">
+                    </div>
+
+                </section>
+
+            </aside>
+
+            <section class="card">
+
+                <div class="card-titulo">
+                    <h2>Histórico da conversa</h2>
+                </div>
+
+                <div class="conversa" id="historico">
+                </div>
+
+                <div class="rodape-conversa">
+
+                    <textarea
+                        id="mensagem"
+                        placeholder="Envio de mensagens ainda não disponível..."
+                        aria-label="Mensagem ao cliente"
+                        disabled
+                    ></textarea>
+
+                    <div class="acoes">
+
+                        <button class="btn-azul" disabled>
+                            Assumir chamado
+                        </button>
+
+                        <button class="btn-verde" disabled>
+                            Enviar mensagem
+                        </button>
+
+                        <button class="btn-cinza" disabled>
+                            Finalizar chamado
+                        </button>
+
+                    </div>
+
+                    <p class="aviso">
+                        Modo de consulta. As funcionalidades
+                        de atendimento humano serão
+                        disponibilizadas nas próximas etapas.
+                    </p>
+
+                </div>
+
+            </section>
+
+        </div>
+
+    </main>
+
+    <footer>
+        Blip | Central de Atendimento Inteligente
+        — Ambiente de desenvolvimento
+    </footer>
+
+    <script>
+
+        const categorias = {
+            financeiro: "Financeiro",
+            comercial: "Comercial",
+            integracoes_api: "Integrações e APIs",
+            chatbot_automacao: "Chatbots e automação",
+            whatsapp: "WhatsApp",
+            outros_canais: "Outros canais",
+            inteligencia_artificial: "Inteligência artificial",
+            atendimento_humano: "Atendimento humano",
+            acesso_plataforma: "Acesso à plataforma",
+            outros: "Outros assuntos"
+        };
+
+        const statusNomes = {
+            em_triagem: "Em triagem",
+            aguardando_humano: "Aguardando atendimento",
+            em_atendimento: "Em atendimento",
+            finalizado: "Finalizado"
+        };
+
+        const parametros = new URLSearchParams(
+            window.location.search
+        );
+
+        const chamadoId = parametros.get("id");
+
+        let carregando = false;
+        let historicoAnterior = null;
+        let atualizacaoAutomatica = null;
+
+        function definirTexto(id, texto) {
+
+            document.getElementById(id).textContent =
+                texto ?? "—";
+
+        }
+
+        function formatarData(data) {
+
+            if (!data) return "—";
+
+            const convertida = new Date(data);
+
+            if (Number.isNaN(convertida.getTime())) {
+                return "—";
+            }
+
+            return convertida.toLocaleString("pt-BR");
+
+        }
+
+        function renderizarInformacoes(informacoes) {
+
+            const container =
+                document.getElementById("informacoes");
+
+            container.replaceChildren();
+
+            const entradas = Object.entries(
+                informacoes || {}
+            );
+
+            if (!entradas.length) {
+
+                const vazio = document.createElement("p");
+
+                vazio.textContent =
+                    "Nenhuma informação coletada.";
+
+                container.appendChild(vazio);
+
+                return;
+
+            }
+
+            for (const [pergunta, resposta] of entradas) {
+
+                const bloco = document.createElement("div");
+
+                bloco.className = "pergunta";
+
+                const titulo = document.createElement("strong");
+
+                titulo.textContent =
+                    pergunta === "descricao_inicial"
+                        ? "Descrição inicial"
+                        : pergunta === "solicitacao_atendimento_humano"
+                            ? "Solicitação de atendimento humano"
+                            : pergunta;
+
+                const texto = document.createElement("p");
+
+                texto.textContent = resposta ?? "—";
+
+                bloco.append(titulo, texto);
+
+                container.appendChild(bloco);
+
+            }
+
+        }
+
+        function renderizarHistorico(historico) {
+
+            const mensagens = Array.isArray(historico)
+                ? historico
+                : [];
+
+            const assinatura = JSON.stringify(mensagens);
+
+            if (assinatura === historicoAnterior) {
+                return;
+            }
+
+            const container =
+                document.getElementById("historico");
+
+            const primeiraCarga =
+                historicoAnterior === null;
+
+            const pertoDoFinal =
+                container.scrollHeight -
+                container.scrollTop -
+                container.clientHeight < 80;
+
+            const posicaoAnterior = container.scrollTop;
+
+            historicoAnterior = assinatura;
+
+            container.replaceChildren();
+
+            if (!mensagens.length) {
+
+                const vazio = document.createElement("p");
+
+                vazio.textContent =
+                    "Nenhuma mensagem registrada.";
+
+                container.appendChild(vazio);
+
+                return;
+
+            }
+
+            for (const mensagem of mensagens) {
+
+                const bloco = document.createElement("div");
+
+                const autor = document.createElement("div");
+
+                autor.className = "autor";
+
+                if (mensagem.role === "user") {
+
+                    bloco.className = "mensagem cliente";
+
+                    autor.textContent = "Cliente";
+
+                } else if (mensagem.role === "human") {
+
+                    bloco.className = "mensagem humano";
+
+                    autor.textContent = "Blipper";
+
+                } else if (mensagem.role === "assistant") {
+
+                    bloco.className = "mensagem bot";
+
+                    autor.textContent =
+                        "Blip · Triagem automática";
+
+                } else {
+
+                    bloco.className = "mensagem cliente";
+
+                    autor.textContent = "Registro do sistema";
+
+                }
+
+                const conteudo =
+                    document.createElement("div");
+
+                conteudo.className = "conteudo-mensagem";
+
+                conteudo.textContent =
+                    mensagem.content ?? "";
+
+                bloco.append(autor, conteudo);
+
+                container.appendChild(bloco);
+
+            }
+
+            if (primeiraCarga || pertoDoFinal) {
+
+                container.scrollTop =
+                    container.scrollHeight;
+
+            } else {
+
+                container.scrollTop = posicaoAnterior;
+
+            }
+
+        }
+
+        function renderizarChamado(chamado) {
+
+            document.getElementById("layout").hidden = false;
+
+            definirTexto(
+                "tituloChamado",
+                "Chamado #" + String(chamado.id).slice(0, 8)
+            );
+
+            definirTexto("telefone", chamado.telefone);
+
+            definirTexto(
+                "categoria",
+                categorias[chamado.categoria]
+                    || chamado.categoria
+                    || "Não classificado"
+            );
+
+            definirTexto(
+                "criadoEm",
+                formatarData(chamado.criado_em)
+            );
+
+            definirTexto(
+                "atualizadoEm",
+                formatarData(chamado.atualizado_em)
+            );
+
+            definirTexto(
+                "quantidadePerguntas",
+                (chamado.perguntas ?? 0) + " de 5"
+            );
+
+            definirTexto(
+                "motivo",
+                chamado.motivo_encaminhamento
+                    || "Ainda não encaminhado"
+            );
+
+            definirTexto(
+                "resumo",
+                chamado.resumo
+                    || "Resumo ainda não disponível."
+            );
+
+            const status =
+                document.getElementById("statusChamado");
+
+            status.className = "status";
+
+            if (Object.hasOwn(statusNomes, chamado.status)) {
+
+                status.classList.add(chamado.status);
+
+            }
+
+            status.textContent =
+                statusNomes[chamado.status]
+                || chamado.status
+                || "Desconhecido";
+
+            renderizarInformacoes(chamado.informacoes);
+
+            renderizarHistorico(chamado.historico);
+
+        }
+
+        function exibirErro(mensagem) {
+
+            const erro = document.getElementById("erro");
+
+            erro.textContent = mensagem;
+
+            erro.hidden = false;
+
+        }
+
+        async function carregarChamado() {
+
+            if (carregando || !chamadoId) return;
+
+            carregando = true;
+
+            const conexao =
+                document.getElementById("conexao");
+
+            try {
+
+                const resposta = await fetch(
+                    "/api/chamados/" +
+                    encodeURIComponent(chamadoId),
+                    {
+                        cache: "no-store",
+                        signal: AbortSignal.timeout(10000)
+                    }
+                );
+
+                if (resposta.status === 404) {
+
+                    document.getElementById("layout")
+                        .hidden = true;
+
+                    definirTexto(
+                        "tituloChamado",
+                        "Chamado não encontrado"
+                    );
+
+                    clearInterval(atualizacaoAutomatica);
+
+                    throw new Error(
+                        "Chamado não encontrado."
+                    );
+
+                }
+
+                if (!resposta.ok) {
+
+                    throw new Error(
+                        "Falha na consulta. HTTP " +
+                        resposta.status
+                    );
+
+                }
+
+                const chamado = await resposta.json();
+
+                if (!chamado || chamado.id !== chamadoId) {
+
+                    throw new Error("Resposta inválida.");
+
+                }
+
+                renderizarChamado(chamado);
+
+                document.getElementById("erro").hidden = true;
+
+                conexao.textContent =
+                    "● Conectado ao servidor";
+
+                conexao.style.color = "#86efac";
+
+            } catch (erro) {
+
+                conexao.textContent =
+                    "● Falha na atualização";
+
+                conexao.style.color = "#fca5a5";
+
+                exibirErro(erro.message);
+
+                console.error(erro);
+
+            } finally {
+
+                carregando = false;
+
+            }
+
+        }
+
+        if (chamadoId) {
+
+            carregarChamado();
+
+            atualizacaoAutomatica =
+                setInterval(carregarChamado, 5000);
+
+        } else {
+
+            definirTexto(
+                "tituloChamado",
+                "Nenhum chamado selecionado"
+            );
+
+            definirTexto("statusChamado", "Indisponível");
+
+            definirTexto("conexao", "Consulta indisponível");
+
+            exibirErro(
+                "Retorne ao painel e selecione um chamado."
+            );
+
+        }
+
+    </script>
+
+</body>
+
+</html>

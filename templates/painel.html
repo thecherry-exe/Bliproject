@@ -81,7 +81,7 @@
 
         .indicadores {
             display: grid;
-            grid-template-columns: repeat(4, 1fr);
+            grid-template-columns: repeat(5, 1fr);
             gap: 18px;
             margin-bottom: 28px;
         }
@@ -114,6 +114,10 @@
 
         .verde {
             color: #16a34a;
+        }
+
+        .roxo {
+            color: #7c3aed;
         }
 
         .painel {
@@ -178,7 +182,7 @@
         table {
             width: 100%;
             border-collapse: collapse;
-            min-width: 850px;
+            min-width: 950px;
         }
 
         th,
@@ -201,8 +205,13 @@
             overflow-wrap: anywhere;
         }
 
-        tr:hover td {
-            background: #f8fafc;
+        .linha-chamado {
+            cursor: pointer;
+            transition: background 0.15s;
+        }
+
+        .linha-chamado:hover td {
+            background: #eff6ff;
         }
 
         .status {
@@ -239,9 +248,43 @@
             line-height: 1.6;
         }
 
+        .link-chamado {
+            color: #007acc;
+            font-weight: bold;
+            text-decoration: none;
+        }
+
+        .link-chamado:hover {
+            text-decoration: underline;
+        }
+
+        .btn-detalhes {
+            display: inline-block;
+            background: #e0f2fe;
+            color: #0369a1;
+            padding: 9px 14px;
+            border-radius: 8px;
+            font-size: 12px;
+            font-weight: bold;
+            text-decoration: none;
+            white-space: nowrap;
+            transition: background 0.15s;
+        }
+
+        .btn-detalhes:hover {
+            background: #0095ff;
+            color: white;
+        }
+
         .mensagem-tabela {
             text-align: center;
             padding: 40px;
+            color: var(--cinza);
+        }
+
+        .rodape-tabela {
+            padding: 16px 24px;
+            font-size: 12px;
             color: var(--cinza);
         }
 
@@ -250,6 +293,14 @@
             color: var(--cinza);
             padding: 28px;
             font-size: 12px;
+        }
+
+        @media (max-width: 1100px) {
+
+            .indicadores {
+                grid-template-columns: repeat(3, 1fr);
+            }
+
         }
 
         @media (max-width: 900px) {
@@ -261,6 +312,7 @@
             main {
                 padding: 18px;
             }
+
         }
 
         @media (max-width: 480px) {
@@ -268,6 +320,7 @@
             .indicadores {
                 grid-template-columns: 1fr;
             }
+
         }
 
     </style>
@@ -316,6 +369,11 @@
             <div class="indicador">
                 <span>Aguardando atendimento</span>
                 <strong class="laranja" id="aguardando">0</strong>
+            </div>
+
+            <div class="indicador">
+                <span>Em atendimento</span>
+                <strong class="roxo" id="atendimento">0</strong>
             </div>
 
             <div class="indicador">
@@ -395,6 +453,7 @@
                             <th>Status</th>
                             <th>Resumo</th>
                             <th>Atualização</th>
+                            <th>Ações</th>
                         </tr>
 
                     </thead>
@@ -402,7 +461,7 @@
                     <tbody id="listaChamados">
 
                         <tr>
-                            <td colspan="6"
+                            <td colspan="7"
                                 class="mensagem-tabela">
                                 Carregando chamados...
                             </td>
@@ -412,6 +471,10 @@
 
                 </table>
 
+            </div>
+
+            <div class="rodape-tabela" id="quantidade">
+                Carregando registros...
             </div>
 
         </section>
@@ -427,6 +490,7 @@
 
         let chamados = [];
         let carregando = false;
+        let assinaturaAnterior = null;
 
         const categorias = {
 
@@ -473,7 +537,9 @@
             const dataConvertida = new Date(data);
 
             if (Number.isNaN(dataConvertida.getTime())) {
+
                 return "—";
+
             }
 
             return dataConvertida.toLocaleString("pt-BR");
@@ -495,6 +561,11 @@
                     c => c.status === "aguardando_humano"
                 ).length;
 
+            document.getElementById("atendimento").textContent =
+                chamados.filter(
+                    c => c.status === "em_atendimento"
+                ).length;
+
             document.getElementById("finalizados").textContent =
                 chamados.filter(
                     c => c.status === "finalizado"
@@ -509,7 +580,9 @@
             celula.textContent = texto ?? "—";
 
             if (classe) {
+
                 celula.className = classe;
+
             }
 
             linha.appendChild(celula);
@@ -533,9 +606,16 @@
                 "mensagem-tabela"
             );
 
-            celula.colSpan = 6;
+            celula.colSpan = 7;
 
             tabela.appendChild(linha);
+
+        }
+
+        function enderecoChamado(id) {
+
+            return "/detalhes?id=" +
+                encodeURIComponent(id);
 
         }
 
@@ -555,6 +635,7 @@
                 const texto = [
 
                     chamado.id,
+                    "#" + String(chamado.id).slice(0, 8),
                     chamado.telefone,
                     chamado.resumo,
                     categorias[chamado.categoria]
@@ -579,6 +660,14 @@
 
             tabela.replaceChildren();
 
+            document.getElementById("quantidade")
+                .textContent =
+                    "Exibindo " +
+                    filtrados.length +
+                    " de " +
+                    chamados.length +
+                    " chamado(s).";
+
             if (!filtrados.length) {
 
                 exibirMensagem("Nenhum chamado encontrado.");
@@ -591,10 +680,42 @@
 
                 const linha = document.createElement("tr");
 
-                criarCelula(
-                    linha,
-                    "#" + String(chamado.id).slice(0, 8)
-                );
+                linha.className = "linha-chamado";
+
+                const endereco = enderecoChamado(chamado.id);
+
+                linha.addEventListener("click", evento => {
+
+                    if (evento.target.closest("a")) {
+
+                        return;
+
+                    }
+
+                    const selecao = window.getSelection();
+
+                    if (selecao && selecao.toString()) {
+
+                        return;
+
+                    }
+
+                    window.location.href = endereco;
+
+                });
+
+                const celulaId = criarCelula(linha, "");
+
+                const linkId = document.createElement("a");
+
+                linkId.className = "link-chamado";
+
+                linkId.href = endereco;
+
+                linkId.textContent =
+                    "#" + String(chamado.id).slice(0, 8);
+
+                celulaId.appendChild(linkId);
 
                 criarCelula(
                     linha,
@@ -642,6 +763,24 @@
                     formatarData(chamado.atualizado_em)
                 );
 
+                const celulaAcao = criarCelula(linha, "");
+
+                const botaoDetalhes =
+                    document.createElement("a");
+
+                botaoDetalhes.className = "btn-detalhes";
+
+                botaoDetalhes.href = endereco;
+
+                botaoDetalhes.textContent = "Ver detalhes →";
+
+                botaoDetalhes.setAttribute(
+                    "aria-label",
+                    "Ver detalhes do chamado " + chamado.id
+                );
+
+                celulaAcao.appendChild(botaoDetalhes);
+
                 tabela.appendChild(linha);
 
             }
@@ -683,11 +822,19 @@
 
                 }
 
+                const assinatura = JSON.stringify(dados);
+
                 chamados = dados;
 
-                atualizarIndicadores();
+                if (assinatura !== assinaturaAnterior) {
 
-                renderizarChamados();
+                    atualizarIndicadores();
+
+                    renderizarChamados();
+
+                    assinaturaAnterior = assinatura;
+
+                }
 
                 conexao.textContent =
                     "● Conectado ao servidor";
@@ -706,6 +853,12 @@
                     exibirMensagem(
                         "Não foi possível carregar os chamados."
                     );
+
+                    document.getElementById("quantidade")
+                        .textContent =
+                            "Consulta temporariamente indisponível.";
+
+                    assinaturaAnterior = null;
 
                 }
 
