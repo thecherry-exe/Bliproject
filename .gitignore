@@ -1,0 +1,24 @@
+# Ambiente virtual
+.venv/
+
+# Variáveis de ambiente
+.env
+
+# Cache do Python
+__pycache__/
+*.pyc
+
+# Banco de dados
+data/
+
+# Dependências do Node.js
+node_modules/
+
+# Sessão do WhatsApp
+whatsapp-web/sessao/
+
+# Configurações do VS Code
+.vscode/
+
+# Logs
+*.log
