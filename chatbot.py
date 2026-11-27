@@ -2,11 +2,22 @@ import logging
 
 from threading import Lock
 
-from flask import Flask, request, jsonify
+from flask import (
+    Flask,
+    request,
+    jsonify,
+    render_template
+)
 
-from database import criar_tabelas, processar_mensagem
+from database import (
+    criar_tabelas,
+    processar_mensagem
+)
 
-from chamados import criar_tabela_chamados
+from chamados import (
+    criar_tabela_chamados,
+    listar_chamados
+)
 
 from atendimento import processar_atendimento
 
@@ -37,8 +48,56 @@ def inicio():
         "sistema": "Chatbot Blip",
         "status": "online",
         "triagem_inteligente": True,
-        "memoria_permanente": True
+        "memoria_permanente": True,
+        "painel_atendimento": True
     })
+
+
+@app.route("/painel", methods=["GET"])
+def painel():
+
+    return render_template("painel.html")
+
+
+@app.route("/api/chamados", methods=["GET"])
+def consultar_chamados():
+
+    try:
+
+        status = request.args.get("status")
+
+        status_permitidos = {
+            "em_triagem",
+            "aguardando_humano",
+            "em_atendimento",
+            "finalizado"
+        }
+
+        if status and status not in status_permitidos:
+
+            return jsonify({
+                "erro": "Status inválido"
+            }), 400
+
+        chamados = listar_chamados(
+            status=status
+        )
+
+        resposta = jsonify(chamados)
+
+        resposta.headers["Cache-Control"] = "no-store"
+
+        return resposta, 200
+
+    except Exception:
+
+        app.logger.exception(
+            "Erro ao consultar chamados"
+        )
+
+        return jsonify({
+            "erro": "Não foi possível consultar os chamados"
+        }), 500
 
 
 @app.route("/mensagem", methods=["POST"])
@@ -74,7 +133,7 @@ def receber_mensagem():
 
         with bloqueio_atendimento:
 
-            # Registrar a mensagem e verificar duplicidade.
+            # Registrar mensagem e verificar duplicidade.
 
             resultado = processar_mensagem(
                 message_id,
@@ -98,8 +157,7 @@ def receber_mensagem():
 
             resposta = atendimento["resposta"]
 
-            # Preservar as boas-vindas sem reativar
-            # chamados aguardando atendimento humano.
+            # Preservar as boas-vindas.
 
             if resultado["novo_atendimento"] and resposta:
 
@@ -121,6 +179,7 @@ def receber_mensagem():
             )
 
             return jsonify({
+
                 "status": "sucesso",
 
                 "novo_atendimento":
@@ -158,16 +217,24 @@ def receber_mensagem():
 
 if __name__ == "__main__":
 
-    print("=" * 45)
+    print("=" * 50)
     print("BLIP - SERVIDOR DE TRIAGEM INTELIGENTE")
-    print("=" * 45)
+    print("=" * 50)
 
     print("Servidor Flask: ATIVO")
     print("Triagem inteligente: ATIVA")
     print("Memoria permanente: ATIVA")
     print("Inteligencia artificial: Ollama")
-    print("Aguardando mensagens...")
-    print("=" * 45)
+    print("Painel de atendimento: ATIVO")
+
+    print("\nACESSOS DISPONIVEIS")
+
+    print("Servidor: http://127.0.0.1:5000")
+    print("Painel:   http://127.0.0.1:5000/painel")
+    print("API:      http://127.0.0.1:5000/api/chamados")
+
+    print("\nAguardando mensagens...")
+    print("=" * 50)
 
     app.run(
         host="127.0.0.1",
