@@ -18,7 +18,8 @@ from database import (
 from chamados import (
     criar_tabela_chamados,
     listar_chamados,
-    consultar_chamado
+    consultar_chamado,
+    assumir_chamado
 )
 
 from atendimento import processar_atendimento
@@ -47,13 +48,23 @@ criar_tabela_chamados()
 def inicio():
 
     return jsonify({
+
         "sistema": "Chatbot Blip",
+
         "status": "online",
+
         "triagem_inteligente": True,
+
         "memoria_permanente": True,
+
         "painel_atendimento": True,
+
         "consulta_individual": True,
-        "interface_detalhes": True
+
+        "interface_detalhes": True,
+
+        "assumir_chamado": True
+
     })
 
 
@@ -83,16 +94,23 @@ def consultar_chamados():
         status = request.args.get("status")
 
         status_permitidos = {
+
             "em_triagem",
+
             "aguardando_humano",
+
             "em_atendimento",
+
             "finalizado"
+
         }
 
         if status and status not in status_permitidos:
 
             return jsonify({
+
                 "erro": "Status inválido"
+
             }), 400
 
         chamados = listar_chamados(
@@ -112,7 +130,9 @@ def consultar_chamados():
         )
 
         return jsonify({
+
             "erro": "Não foi possível consultar os chamados"
+
         }), 500
 
 
@@ -131,7 +151,9 @@ def detalhes_chamado(chamado_id):
         if chamado is None:
 
             return jsonify({
+
                 "erro": "Chamado não encontrado"
+
             }), 404
 
         resposta = jsonify(chamado)
@@ -147,7 +169,81 @@ def detalhes_chamado(chamado_id):
         )
 
         return jsonify({
+
             "erro": "Não foi possível consultar o chamado"
+
+        }), 500
+
+
+@app.route(
+    "/api/chamados/<chamado_id>/assumir",
+    methods=["POST"]
+)
+def assumir_atendimento(chamado_id):
+
+    try:
+
+        # Utilizar o mesmo bloqueio do processamento
+        # de mensagens para evitar conflitos.
+
+        with bloqueio_atendimento:
+
+            resultado = assumir_chamado(
+                chamado_id
+            )
+
+            if not resultado["sucesso"]:
+
+                codigo = resultado.get("codigo")
+
+                if codigo == "nao_encontrado":
+
+                    return jsonify(resultado), 404
+
+                if codigo in (
+                    "status_invalido",
+                    "conflito"
+                ):
+
+                    return jsonify(resultado), 409
+
+                if codigo == "dados_inconsistentes":
+
+                    app.logger.error(
+                        "Dados inconsistentes no chamado %s",
+                        chamado_id
+                    )
+
+                    return jsonify(resultado), 500
+
+                return jsonify(resultado), 400
+
+            app.logger.info(
+
+                "Chamado %s assumido para atendimento humano",
+
+                chamado_id
+
+            )
+
+            resposta = jsonify(resultado)
+
+            resposta.headers["Cache-Control"] = "no-store"
+
+            return resposta, 200
+
+    except Exception:
+
+        app.logger.exception(
+            "Erro ao assumir chamado"
+        )
+
+        return jsonify({
+
+            "sucesso": False,
+
+            "erro": "Não foi possível assumir o chamado."
+
         }), 500
 
 
@@ -159,7 +255,9 @@ def receber_mensagem():
     if not isinstance(dados, dict):
 
         return jsonify({
+
             "erro": "Requisição inválida"
+
         }), 400
 
     message_id = str(
@@ -177,7 +275,9 @@ def receber_mensagem():
     if not message_id or not telefone or not texto:
 
         return jsonify({
+
             "erro": "Dados obrigatórios ausentes"
+
         }), 400
 
     try:
@@ -187,23 +287,33 @@ def receber_mensagem():
             # Registrar mensagem e verificar duplicidade.
 
             resultado = processar_mensagem(
+
                 message_id,
+
                 telefone,
+
                 texto
+
             )
 
             if resultado["duplicada"]:
 
                 return jsonify({
+
                     "status": "duplicada",
+
                     "resposta": None
+
                 }), 200
 
             # Processar a triagem inteligente.
 
             atendimento = processar_atendimento(
+
                 telefone,
+
                 texto
+
             )
 
             resposta = atendimento["resposta"]
@@ -213,20 +323,30 @@ def receber_mensagem():
             if resultado["novo_atendimento"] and resposta:
 
                 resposta = (
+
                     MENSAGEM_BOAS_VINDAS
+
                     + "\n\n"
+
                     + resposta
+
                 )
 
             # Registrar informações operacionais.
 
             app.logger.info(
+
                 "Chamado: %s | Categoria: %s | "
                 "Status: %s | Perguntas: %s",
+
                 atendimento["chamado_id"],
+
                 atendimento["categoria"],
+
                 atendimento["status"],
+
                 atendimento["perguntas"]
+
             )
 
             return jsonify({
@@ -262,7 +382,9 @@ def receber_mensagem():
         )
 
         return jsonify({
+
             "erro": "Erro interno"
+
         }), 500
 
 
@@ -279,6 +401,7 @@ if __name__ == "__main__":
     print("Painel de atendimento: ATIVO")
     print("Consulta individual: ATIVA")
     print("Interface de detalhes: ATIVA")
+    print("API de assumir chamado: ATIVA")
 
     print("\nACESSOS DISPONIVEIS")
 
@@ -291,7 +414,11 @@ if __name__ == "__main__":
     print("=" * 50)
 
     app.run(
+
         host="127.0.0.1",
+
         port=5000,
+
         debug=False
+
     )

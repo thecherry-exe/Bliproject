@@ -1,3 +1,4 @@
+
 import json
 import sqlite3
 
@@ -216,13 +217,146 @@ def consultar_chamado(
         "motivo_encaminhamento"
     )
 
+    chamado["assumido_em"] = dados.get(
+        "assumido_em"
+    )
+
     return chamado
 
 
-def testar_consulta_individual():
+def assumir_chamado(
+    chamado_id,
+    db_path=DB_PATH
+):
+
+    with closing(sqlite3.connect(db_path)) as db, db:
+
+        db.row_factory = sqlite3.Row
+
+        # Impedir alteracoes concorrentes durante
+        # a verificacao e atualizacao do chamado.
+
+        db.execute("BEGIN IMMEDIATE")
+
+        registro = db.execute("""
+            SELECT id, status, dados
+            FROM chamados
+            WHERE id = ?
+        """, (chamado_id,)).fetchone()
+
+        # Verificar se o chamado existe.
+
+        if registro is None:
+
+            return {
+                "sucesso": False,
+                "codigo": "nao_encontrado",
+                "erro": "Chamado não encontrado."
+            }
+
+        # Somente chamados aguardando atendimento
+        # humano podem ser assumidos.
+
+        if registro["status"] != "aguardando_humano":
+
+            return {
+                "sucesso": False,
+                "codigo": "status_invalido",
+                "erro": (
+                    "O chamado não está aguardando "
+                    "atendimento humano."
+                ),
+                "status": registro["status"]
+            }
+
+        atendimento = json.loads(
+            registro["dados"]
+        )
+
+        # Verificar a consistencia dos dados internos.
+
+        if atendimento.get("status") != registro["status"]:
+
+            return {
+                "sucesso": False,
+                "codigo": "dados_inconsistentes",
+                "erro": "Status interno inconsistente."
+            }
+
+        data = agora()
+
+        atendimento["status"] = "em_atendimento"
+
+        atendimento["assumido_em"] = data
+
+        atendimento["pergunta_pendente"] = None
+
+        # Registrar o evento no historico.
+
+        atendimento.setdefault("historico", []).append({
+
+            "role": "system",
+
+            "content": (
+                "Chamado assumido para atendimento humano."
+            ),
+
+            "data": data
+
+        })
+
+        dados = json.dumps(
+            atendimento,
+            ensure_ascii=False
+        )
+
+        # Atualizar o status da tabela e os dados
+        # internos dentro da mesma transacao.
+
+        cursor = db.execute("""
+            UPDATE chamados
+            SET
+                status = ?,
+                dados = ?,
+                atualizado_em = ?
+            WHERE id = ?
+              AND status = ?
+        """, (
+            "em_atendimento",
+            dados,
+            data,
+            chamado_id,
+            "aguardando_humano"
+        ))
+
+        if cursor.rowcount != 1:
+
+            return {
+                "sucesso": False,
+                "codigo": "conflito",
+                "erro": "Não foi possível assumir o chamado."
+            }
+
+    return {
+        "sucesso": True,
+        "chamado_id": chamado_id,
+        "status": "em_atendimento",
+        "assumido_em": data,
+        "mensagem": "Chamado assumido com sucesso."
+    }
+
+
+def testar_assumir_chamado():
+
+    from triagem import (
+        criar_atendimento,
+        processar_triagem
+    )
+
+    from concurrent.futures import ThreadPoolExecutor
 
     print("=" * 50)
-    print("BLIP - TESTE DE CONSULTA INDIVIDUAL")
+    print("BLIP - TESTE DE ASSUMIR CHAMADO")
     print("=" * 50)
 
     with TemporaryDirectory() as pasta:
@@ -233,121 +367,309 @@ def testar_consulta_individual():
 
         criar_tabela_chamados(banco_teste)
 
-        atendimento = {
+        atendimento = criar_atendimento()
 
-            "status": "aguardando_humano",
+        atendimento["status"] = "aguardando_humano"
 
-            "categoria": "chatbot_automacao",
+        atendimento["categoria"] = "chatbot_automacao"
 
-            "perguntas": 1,
+        atendimento["resumo"] = (
+            "Cliente relata falha no chatbot."
+        )
 
-            "perguntas_realizadas": [
-                "Em qual canal o problema acontece?"
-            ],
+        atendimento["motivo_encaminhamento"] = (
+            "Triagem concluída"
+        )
 
-            "pergunta_pendente": None,
+        atendimento["historico"].append({
 
-            "informacoes": {
+            "role": "user",
 
-                "descricao_inicial":
-                    "Meu chatbot parou de funcionar.",
+            "content": "Meu chatbot parou de funcionar."
 
-                "Em qual canal o problema acontece?":
-                    "WhatsApp"
-
-            },
-
-            "historico": [
-
-                {
-                    "role": "user",
-                    "content":
-                        "Meu chatbot parou de funcionar."
-                },
-
-                {
-                    "role": "assistant",
-                    "content":
-                        "Em qual canal o problema acontece?"
-                },
-
-                {
-                    "role": "user",
-                    "content": "WhatsApp"
-                }
-
-            ],
-
-            "motivo_encaminhamento":
-                "Triagem concluída",
-
-            "resumo":
-                "Cliente relata falha no chatbot do WhatsApp."
-
-        }
+        })
 
         chamado_id = salvar_chamado(
+
             "contato_teste",
+
             atendimento,
+
             db_path=banco_teste
+
         )
+
+        # Teste 1: assumir chamado.
+
+        resultado = assumir_chamado(
+
+            chamado_id,
+
+            db_path=banco_teste
+
+        )
+
+        assert resultado["sucesso"] is True
+
+        assert resultado["status"] == "em_atendimento"
+
+        print("[OK] Chamado assumido com sucesso")
+
+        # Teste 2: verificar persistencia.
 
         chamado = consultar_chamado(
+
             chamado_id,
+
             db_path=banco_teste
+
         )
 
-        assert chamado is not None
+        assert chamado["status"] == "em_atendimento"
 
-        assert chamado["id"] == chamado_id
-
-        assert chamado["telefone"] == "contato_teste"
-
-        assert chamado["status"] == "aguardando_humano"
-
-        assert chamado["categoria"] == "chatbot_automacao"
-
-        print("[OK] Consulta individual")
-
-        assert chamado["historico"] == atendimento["historico"]
-
-        print("[OK] Historico da conversa")
-
-        assert chamado["informacoes"] == atendimento["informacoes"]
-
-        assert chamado["perguntas"] == 1
-
-        assert (
-            chamado["perguntas_realizadas"]
-            == atendimento["perguntas_realizadas"]
-        )
-
-        print("[OK] Informacoes da triagem")
+        assert chamado["assumido_em"] is not None
 
         assert chamado["resumo"] == atendimento["resumo"]
 
-        print("[OK] Resumo do atendimento")
+        print("[OK] Status e data persistidos no SQLite")
 
-        assert (
-            chamado["motivo_encaminhamento"]
-            == "Triagem concluída"
+        # Teste 3: verificar dados internos.
+
+        id_carregado, dados = carregar_atendimento(
+
+            "contato_teste",
+
+            db_path=banco_teste
+
         )
 
-        print("[OK] Motivo do encaminhamento")
+        assert id_carregado == chamado_id
 
-        assert consultar_chamado(
-            "chamado_inexistente",
+        assert dados["status"] == "em_atendimento"
+
+        assert dados["pergunta_pendente"] is None
+
+        print("[OK] Status interno sincronizado")
+
+        # Teste 4: preservar historico.
+
+        assert chamado["historico"][0] == (
+            atendimento["historico"][0]
+        )
+
+        assert chamado["historico"][-1]["role"] == "system"
+
+        assert len(chamado["historico"]) == 2
+
+        print("[OK] Historico preservado e evento registrado")
+
+        # Teste 5: impedir assumir novamente.
+
+        resultado = assumir_chamado(
+
+            chamado_id,
+
             db_path=banco_teste
-        ) is None
 
-        print("[OK] Tratamento de chamado inexistente")
+        )
+
+        assert resultado["sucesso"] is False
+
+        assert resultado["codigo"] == "status_invalido"
+
+        print("[OK] Segunda tentativa de assumir bloqueada")
+
+        # Teste 6: chamado inexistente.
+
+        resultado = assumir_chamado(
+
+            "chamado_inexistente",
+
+            db_path=banco_teste
+
+        )
+
+        assert resultado["sucesso"] is False
+
+        assert resultado["codigo"] == "nao_encontrado"
+
+        print("[OK] Chamado inexistente tratado corretamente")
+
+        # Teste 7: bloquear chamado em triagem.
+
+        em_triagem = criar_atendimento()
+
+        id_triagem = salvar_chamado(
+
+            "contato_triagem",
+
+            em_triagem,
+
+            db_path=banco_teste
+
+        )
+
+        resultado = assumir_chamado(
+
+            id_triagem,
+
+            db_path=banco_teste
+
+        )
+
+        assert resultado["sucesso"] is False
+
+        assert resultado["codigo"] == "status_invalido"
+
+        print("[OK] Chamado em triagem protegido")
+
+        # Teste 8: bloquear chamado finalizado.
+
+        finalizado = criar_atendimento()
+
+        finalizado["status"] = "finalizado"
+
+        id_finalizado = salvar_chamado(
+
+            "contato_finalizado",
+
+            finalizado,
+
+            db_path=banco_teste
+
+        )
+
+        resultado = assumir_chamado(
+
+            id_finalizado,
+
+            db_path=banco_teste
+
+        )
+
+        assert resultado["sucesso"] is False
+
+        assert resultado["codigo"] == "status_invalido"
+
+        print("[OK] Chamado finalizado protegido")
+
+        # Teste 9: duas tentativas concorrentes.
+
+        concorrente = criar_atendimento()
+
+        concorrente["status"] = "aguardando_humano"
+
+        id_concorrente = salvar_chamado(
+
+            "contato_concorrente",
+
+            concorrente,
+
+            db_path=banco_teste
+
+        )
+
+        with ThreadPoolExecutor(max_workers=2) as executor:
+
+            tarefa1 = executor.submit(
+
+                assumir_chamado,
+
+                id_concorrente,
+
+                banco_teste
+
+            )
+
+            tarefa2 = executor.submit(
+
+                assumir_chamado,
+
+                id_concorrente,
+
+                banco_teste
+
+            )
+
+            resultados = [
+
+                tarefa1.result(),
+
+                tarefa2.result()
+
+            ]
+
+        sucessos = sum(
+
+            resultado["sucesso"]
+
+            for resultado in resultados
+
+        )
+
+        assert sucessos == 1
+
+        print("[OK] Tentativas concorrentes protegidas")
+
+        # Teste 10: verificar silencio do bot
+        # usando os dados recuperados do SQLite.
+
+        _, dados = carregar_atendimento(
+
+            "contato_teste",
+
+            db_path=banco_teste
+
+        )
+
+        resposta = processar_triagem(
+
+            "Obrigado pela ajuda.",
+
+            dados
+
+        )
+
+        assert resposta is None
+
+        assert dados["status"] == "em_atendimento"
+
+        salvar_chamado(
+
+            "contato_teste",
+
+            dados,
+
+            chamado_id=chamado_id,
+
+            db_path=banco_teste
+
+        )
+
+        chamado = consultar_chamado(
+
+            chamado_id,
+
+            db_path=banco_teste
+
+        )
+
+        assert chamado["historico"][-1]["content"] == (
+            "Obrigado pela ajuda."
+        )
+
+        print("[OK] Bot silencioso e mensagem registrada")
 
         print("\nDETALHES DO CHAMADO:\n")
 
         print(json.dumps(
+
             chamado,
+
             ensure_ascii=False,
+
             indent=4
+
         ))
 
     print("\n[OK] Banco temporario removido")
@@ -359,4 +681,4 @@ def testar_consulta_individual():
 
 if __name__ == "__main__":
 
-    testar_consulta_individual()
+    testar_assumir_chamado()

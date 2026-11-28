@@ -13,24 +13,15 @@
 
     <style>
 
-        :root {
-            --azul: #0095ff;
-            --fundo: #f4f6fa;
-            --texto: #202c3c;
-            --cinza: #68778d;
-            --borda: #e2e8f0;
-        }
-
         * {
             box-sizing: border-box;
-            margin: 0;
-            padding: 0;
         }
 
         body {
-            font-family: Arial, sans-serif;
-            background: var(--fundo);
-            color: var(--texto);
+            margin: 0;
+            font-family: Arial, Helvetica, sans-serif;
+            background: #f4f6fa;
+            color: #172b4d;
         }
 
         header {
@@ -38,77 +29,68 @@
             color: white;
             padding: 22px 32px;
             display: flex;
-            justify-content: space-between;
             align-items: center;
-            gap: 16px;
-            flex-wrap: wrap;
+            justify-content: space-between;
         }
 
         .logo {
-            font-size: 32px;
-            font-weight: bold;
             color: #47b5ff;
+            font-size: 30px;
+            font-weight: bold;
         }
 
-        .subtitulo {
-            font-size: 13px;
-            color: #cbd5e1;
-            margin-top: 5px;
-        }
-
-        .conexao {
-            font-size: 13px;
-            color: #cbd5e1;
+        header span {
+            font-size: 14px;
         }
 
         main {
-            max-width: 1400px;
+            max-width: 1600px;
             margin: auto;
-            padding: 32px;
+            padding: 30px;
         }
 
         .voltar {
             display: inline-block;
             text-decoration: none;
-            color: #007acc;
-            font-size: 14px;
-            margin-bottom: 24px;
+            color: #0095ff;
+            font-weight: bold;
+            margin-bottom: 22px;
         }
 
         .titulo {
             display: flex;
-            justify-content: space-between;
             align-items: center;
+            justify-content: space-between;
             flex-wrap: wrap;
-            gap: 12px;
+            gap: 15px;
             margin-bottom: 24px;
         }
 
         h1 {
-            font-size: 26px;
+            margin: 0;
+            font-size: 27px;
         }
 
         h2 {
-            font-size: 18px;
+            font-size: 17px;
+            margin: 0 0 20px;
         }
 
         .status {
-            display: inline-block;
-            padding: 8px 14px;
+            padding: 9px 15px;
             border-radius: 20px;
-            font-size: 12px;
+            font-size: 13px;
             font-weight: bold;
-            background: #e2e8f0;
         }
 
         .em_triagem {
-            background: #dbeafe;
-            color: #1d4ed8;
+            background: #e3f2fd;
+            color: #0076c8;
         }
 
         .aguardando_humano {
-            background: #fef3c7;
-            color: #92400e;
+            background: #fff3cd;
+            color: #946200;
         }
 
         .em_atendimento {
@@ -118,7 +100,12 @@
 
         .finalizado {
             background: #dcfce7;
-            color: #166534;
+            color: #15803d;
+        }
+
+        .desconhecido {
+            background: #e5e7eb;
+            color: #4b5563;
         }
 
         .layout {
@@ -128,30 +115,16 @@
             align-items: start;
         }
 
-        .coluna {
-            display: flex;
-            flex-direction: column;
-            gap: 20px;
-        }
-
         .card {
             background: white;
-            border: 1px solid var(--borda);
             border-radius: 12px;
-            overflow: hidden;
-        }
-
-        .card-titulo {
-            padding: 20px;
-            border-bottom: 1px solid var(--borda);
-        }
-
-        .card-conteudo {
-            padding: 20px;
+            padding: 24px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
         }
 
         .campo {
-            margin-bottom: 20px;
+            margin-bottom: 17px;
         }
 
         .campo:last-child {
@@ -161,183 +134,203 @@
         .campo label {
             display: block;
             font-size: 12px;
-            color: var(--cinza);
+            color: #718096;
+            margin-bottom: 6px;
+        }
+
+        .campo strong {
+            display: block;
+            font-size: 14px;
+            overflow-wrap: anywhere;
+        }
+
+        .conteudo-texto {
+            font-size: 14px;
+            line-height: 1.7;
+            white-space: pre-wrap;
+            overflow-wrap: anywhere;
+        }
+
+        .informacao {
+            padding: 13px 0;
+            border-bottom: 1px solid #edf0f5;
+        }
+
+        .informacao:last-child {
+            border-bottom: none;
+        }
+
+        .informacao strong {
+            display: block;
+            font-size: 13px;
             margin-bottom: 7px;
         }
 
-        .campo p {
+        .informacao p {
+            margin: 0;
             font-size: 14px;
-            line-height: 1.6;
-            overflow-wrap: anywhere;
-        }
-
-        .resumo {
-            font-size: 14px;
-            line-height: 1.8;
-            white-space: pre-wrap;
-            overflow-wrap: anywhere;
-        }
-
-        .pergunta {
-            padding: 14px 0;
-            border-bottom: 1px solid var(--borda);
-        }
-
-        .pergunta:first-child {
-            padding-top: 0;
-        }
-
-        .pergunta:last-child {
-            border-bottom: none;
-            padding-bottom: 0;
-        }
-
-        .pergunta strong {
-            display: block;
-            font-size: 13px;
             line-height: 1.5;
-            margin-bottom: 8px;
-        }
-
-        .pergunta p {
-            color: var(--cinza);
-            font-size: 14px;
-            line-height: 1.6;
             white-space: pre-wrap;
             overflow-wrap: anywhere;
         }
 
-        .conversa {
-            display: flex;
-            flex-direction: column;
-            gap: 18px;
-            background: #f1f5f9;
-            padding: 24px;
+        .historico {
+            background: #f4f6fa;
+            border-radius: 10px;
             height: 560px;
             overflow-y: auto;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
         }
 
         .mensagem {
-            max-width: 85%;
+            max-width: 80%;
+            padding: 14px 17px;
             border-radius: 12px;
-            padding: 14px 16px;
-            font-size: 14px;
             line-height: 1.6;
+            font-size: 14px;
+            white-space: pre-wrap;
             overflow-wrap: anywhere;
         }
 
-        .cliente {
-            align-self: flex-start;
+        .mensagem.user {
             background: white;
-            border: 1px solid var(--borda);
+            align-self: flex-start;
         }
 
-        .bot {
+        .mensagem.assistant {
+            background: #dceeff;
             align-self: flex-end;
-            background: #dbeafe;
-            color: #1e3a5f;
         }
 
-        .humano {
-            align-self: flex-end;
+        .mensagem.human {
             background: #dcfce7;
-            color: #166534;
+            align-self: flex-end;
+        }
+
+        .mensagem.system {
+            background: #e8ecf2;
+            color: #64748b;
+            align-self: center;
+            text-align: center;
+            max-width: 95%;
+            font-size: 12px;
         }
 
         .autor {
+            display: block;
             font-size: 11px;
             font-weight: bold;
-            margin-bottom: 7px;
-            opacity: 0.7;
+            margin-bottom: 6px;
+            color: #64748b;
         }
 
-        .conteudo-mensagem {
-            white-space: pre-wrap;
-        }
-
-        .rodape-conversa {
-            padding: 20px;
-            border-top: 1px solid var(--borda);
+        .data-mensagem {
+            display: block;
+            font-size: 10px;
+            color: #64748b;
+            margin-top: 8px;
         }
 
         textarea {
             width: 100%;
-            min-height: 90px;
+            min-height: 100px;
             resize: vertical;
-            border: 1px solid var(--borda);
+            border: 1px solid #dce2eb;
             border-radius: 8px;
-            padding: 14px;
+            padding: 15px;
+            margin-top: 20px;
             font-family: inherit;
             font-size: 14px;
         }
 
         textarea:disabled {
-            background: #f8fafc;
+            background: #f4f6fa;
         }
 
         .acoes {
             display: flex;
             flex-wrap: wrap;
             gap: 10px;
-            margin-top: 14px;
+            margin-top: 15px;
         }
 
         button {
-            padding: 12px 18px;
             border: none;
             border-radius: 8px;
-            font-family: inherit;
-            font-size: 13px;
+            padding: 13px 20px;
+            font-size: 14px;
             font-weight: bold;
+            cursor: pointer;
+            transition: background 0.2s;
         }
 
-        button:disabled {
-            opacity: 0.5;
-            cursor: not-allowed;
-        }
-
-        .btn-azul {
-            background: var(--azul);
+        .btn-assumir {
+            background: #0095ff;
             color: white;
         }
 
-        .btn-verde {
+        .btn-assumir:hover:not(:disabled) {
+            background: #007acc;
+        }
+
+        .btn-enviar {
             background: #16a34a;
             color: white;
         }
 
-        .btn-cinza {
-            background: #e2e8f0;
-            color: #334155;
+        .btn-finalizar {
+            background: #dc2626;
+            color: white;
+        }
+
+        button:disabled {
+            background: #e5e7eb;
+            color: #9ca3af;
+            cursor: not-allowed;
         }
 
         .aviso {
-            color: var(--cinza);
-            font-size: 12px;
-            line-height: 1.6;
-            margin-top: 14px;
+            font-size: 13px;
+            color: #64748b;
+            line-height: 1.5;
+            margin-top: 15px;
         }
 
-        .erro {
+        .feedback {
+            display: none;
+            padding: 14px;
+            border-radius: 8px;
+            margin-top: 15px;
+            font-size: 14px;
+        }
+
+        .feedback.sucesso {
+            display: block;
+            background: #dcfce7;
+            color: #166534;
+        }
+
+        .feedback.erro {
+            display: block;
             background: #fee2e2;
             color: #991b1b;
-            padding: 16px;
-            border-radius: 8px;
-            margin-bottom: 20px;
         }
 
-        [hidden] {
-            display: none !important;
+        .feedback.info {
+            display: block;
+            background: #e3f2fd;
+            color: #1d4ed8;
         }
 
-        footer {
-            text-align: center;
-            padding: 28px;
-            font-size: 12px;
-            color: var(--cinza);
+        .vazio {
+            color: #94a3b8;
+            font-size: 14px;
         }
 
-        @media (max-width: 900px) {
+        @media (max-width: 1000px) {
 
             .layout {
                 grid-template-columns: 1fr;
@@ -347,8 +340,12 @@
                 padding: 18px;
             }
 
-            .conversa {
+            .historico {
                 height: 450px;
+            }
+
+            header {
+                padding: 18px;
             }
 
         }
@@ -361,27 +358,17 @@
 
     <header>
 
-        <div>
-            <div class="logo">blip.</div>
+        <div class="logo">blip</div>
 
-            <div class="subtitulo">
-                Central de Atendimento
-            </div>
-        </div>
-
-        <div class="conexao" id="conexao">
-            Conectando ao servidor...
-        </div>
+        <span>Central de Atendimento</span>
 
     </header>
 
     <main>
 
         <a href="/painel" class="voltar">
-            ← Voltar para a central de chamados
+            &larr; Voltar ao painel
         </a>
-
-        <div id="erro" class="erro" hidden></div>
 
         <div class="titulo">
 
@@ -389,127 +376,132 @@
                 Carregando chamado...
             </h1>
 
-            <span class="status" id="statusChamado">
+            <span id="statusChamado"
+                  class="status desconhecido">
                 Carregando
             </span>
 
         </div>
 
-        <div class="layout" id="layout" hidden>
+        <div class="layout">
 
-            <aside class="coluna">
+            <aside>
 
-                <section class="card">
+                <div class="card">
 
-                    <div class="card-titulo">
-                        <h2>Dados do chamado</h2>
+                    <h2>Dados do chamado</h2>
+
+                    <div class="campo">
+                        <label>Contato</label>
+                        <strong id="telefone">-</strong>
                     </div>
 
-                    <div class="card-conteudo">
-
-                        <div class="campo">
-                            <label>Identificador do contato</label>
-                            <p id="telefone">—</p>
-                        </div>
-
-                        <div class="campo">
-                            <label>Categoria</label>
-                            <p id="categoria">—</p>
-                        </div>
-
-                        <div class="campo">
-                            <label>Criado em</label>
-                            <p id="criadoEm">—</p>
-                        </div>
-
-                        <div class="campo">
-                            <label>Última atualização</label>
-                            <p id="atualizadoEm">—</p>
-                        </div>
-
-                        <div class="campo">
-                            <label>Perguntas realizadas</label>
-                            <p id="quantidadePerguntas">—</p>
-                        </div>
-
-                        <div class="campo">
-                            <label>Motivo do encaminhamento</label>
-                            <p id="motivo">—</p>
-                        </div>
-
+                    <div class="campo">
+                        <label>Categoria</label>
+                        <strong id="categoria">-</strong>
                     </div>
 
-                </section>
-
-                <section class="card">
-
-                    <div class="card-titulo">
-                        <h2>Resumo da inteligência artificial</h2>
+                    <div class="campo">
+                        <label>Criado em</label>
+                        <strong id="criadoEm">-</strong>
                     </div>
 
-                    <div class="card-conteudo">
-
-                        <p class="resumo" id="resumo">
-                            Resumo ainda não disponível.
-                        </p>
-
+                    <div class="campo">
+                        <label>Última atualização</label>
+                        <strong id="atualizadoEm">-</strong>
                     </div>
 
-                </section>
-
-                <section class="card">
-
-                    <div class="card-titulo">
-                        <h2>Informações coletadas</h2>
+                    <div class="campo">
+                        <label>Assumido em</label>
+                        <strong id="assumidoEm">-</strong>
                     </div>
 
-                    <div class="card-conteudo"
-                         id="informacoes">
+                    <div class="campo">
+                        <label>Perguntas realizadas</label>
+                        <strong id="quantidadePerguntas">-</strong>
                     </div>
 
-                </section>
+                    <div class="campo">
+                        <label>Motivo do encaminhamento</label>
+                        <strong id="motivo">-</strong>
+                    </div>
+
+                </div>
+
+                <div class="card">
+
+                    <h2>Resumo inteligente</h2>
+
+                    <div id="resumo"
+                         class="conteudo-texto">
+                        Carregando...
+                    </div>
+
+                </div>
+
+                <div class="card">
+
+                    <h2>Informações coletadas</h2>
+
+                    <div id="informacoes"></div>
+
+                </div>
 
             </aside>
 
-            <section class="card">
+            <section>
 
-                <div class="card-titulo">
+                <div class="card">
+
                     <h2>Histórico da conversa</h2>
-                </div>
 
-                <div class="conversa" id="historico">
-                </div>
-
-                <div class="rodape-conversa">
+                    <div id="historico"
+                         class="historico">
+                    </div>
 
                     <textarea
                         id="mensagem"
-                        placeholder="Envio de mensagens ainda não disponível..."
-                        aria-label="Mensagem ao cliente"
+                        placeholder="Digite sua mensagem..."
                         disabled
                     ></textarea>
 
                     <div class="acoes">
 
-                        <button class="btn-azul" disabled>
+                        <button
+                            id="btnAssumir"
+                            class="btn-assumir"
+                            disabled
+                        >
                             Assumir chamado
                         </button>
 
-                        <button class="btn-verde" disabled>
+                        <button
+                            id="btnEnviar"
+                            class="btn-enviar"
+                            disabled
+                        >
                             Enviar mensagem
                         </button>
 
-                        <button class="btn-cinza" disabled>
+                        <button
+                            id="btnFinalizar"
+                            class="btn-finalizar"
+                            disabled
+                        >
                             Finalizar chamado
                         </button>
 
                     </div>
 
-                    <p class="aviso">
-                        Modo de consulta. As funcionalidades
-                        de atendimento humano serão
-                        disponibilizadas nas próximas etapas.
-                    </p>
+                    <div id="feedback"
+                         class="feedback"
+                         role="status">
+                    </div>
+
+                    <div id="aviso"
+                         class="aviso">
+                        Carregando atendimento...
+                    </div>
 
                 </div>
 
@@ -519,32 +511,7 @@
 
     </main>
 
-    <footer>
-        Blip | Central de Atendimento Inteligente
-        — Ambiente de desenvolvimento
-    </footer>
-
     <script>
-
-        const categorias = {
-            financeiro: "Financeiro",
-            comercial: "Comercial",
-            integracoes_api: "Integrações e APIs",
-            chatbot_automacao: "Chatbots e automação",
-            whatsapp: "WhatsApp",
-            outros_canais: "Outros canais",
-            inteligencia_artificial: "Inteligência artificial",
-            atendimento_humano: "Atendimento humano",
-            acesso_plataforma: "Acesso à plataforma",
-            outros: "Outros assuntos"
-        };
-
-        const statusNomes = {
-            em_triagem: "Em triagem",
-            aguardando_humano: "Aguardando atendimento",
-            em_atendimento: "Em atendimento",
-            finalizado: "Finalizado"
-        };
 
         const parametros = new URLSearchParams(
             window.location.search
@@ -552,104 +519,202 @@
 
         const chamadoId = parametros.get("id");
 
-        let carregando = false;
+        const statusNomes = {
+
+            em_triagem: "Em triagem",
+
+            aguardando_humano: "Aguardando atendimento",
+
+            em_atendimento: "Em atendimento",
+
+            finalizado: "Finalizado"
+
+        };
+
+        const categoriasNomes = {
+
+            financeiro: "Financeiro",
+
+            comercial: "Comercial",
+
+            integracoes_api: "Integrações e API",
+
+            chatbot_automacao: "Chatbot e automação",
+
+            whatsapp: "WhatsApp",
+
+            outros_canais: "Outros canais",
+
+            inteligencia_artificial: "Inteligência artificial",
+
+            atendimento_humano: "Atendimento humano",
+
+            acesso_plataforma: "Acesso à plataforma",
+
+            outros: "Outros"
+
+        };
+
+        let chamadoAtual = null;
+
         let historicoAnterior = null;
-        let atualizacaoAutomatica = null;
 
-        function definirTexto(id, texto) {
+        let carregando = false;
 
-            document.getElementById(id).textContent =
-                texto ?? "—";
+        let assumindo = false;
+
+        let intervalo = null;
+
+        let consultaValida = false;
+
+
+        function elemento(id) {
+
+            return document.getElementById(id);
 
         }
+
+
+        function definirTexto(id, valor) {
+
+            elemento(id).textContent = valor;
+
+        }
+
 
         function formatarData(data) {
 
-            if (!data) return "—";
+            if (!data) {
 
-            const convertida = new Date(data);
+                return "-";
 
-            if (Number.isNaN(convertida.getTime())) {
-                return "—";
             }
 
-            return convertida.toLocaleString("pt-BR");
+            const valor = new Date(data);
+
+            if (Number.isNaN(valor.getTime())) {
+
+                return "-";
+
+            }
+
+            return valor.toLocaleString("pt-BR");
 
         }
 
-        function renderizarInformacoes(informacoes) {
 
-            const container =
-                document.getElementById("informacoes");
+        function mostrarFeedback(texto, tipo) {
 
-            container.replaceChildren();
+            const feedback = elemento("feedback");
 
-            const entradas = Object.entries(
-                informacoes || {}
+            feedback.textContent = texto;
+
+            feedback.className = "feedback " + tipo;
+
+        }
+
+
+        function atualizarBotoes() {
+
+            const status = chamadoAtual?.status;
+
+            const botao = elemento("btnAssumir");
+
+            botao.disabled = (
+
+                assumindo ||
+
+                !consultaValida ||
+
+                status !== "aguardando_humano"
+
             );
 
-            if (!entradas.length) {
+            if (assumindo) {
 
-                const vazio = document.createElement("p");
+                botao.textContent = "Assumindo...";
 
-                vazio.textContent =
-                    "Nenhuma informação coletada.";
+            } else if (status === "em_atendimento") {
 
-                container.appendChild(vazio);
+                botao.textContent = "Chamado assumido";
+
+            } else {
+
+                botao.textContent = "Assumir chamado";
+
+            }
+
+            // Estas funcionalidades serão implementadas
+            // nas próximas etapas.
+
+            elemento("btnEnviar").disabled = true;
+
+            elemento("btnFinalizar").disabled = true;
+
+            elemento("mensagem").disabled = true;
+
+            if (!consultaValida) {
+
+                definirTexto(
+                    "aviso",
+                    "Não foi possível confirmar o estado do chamado."
+                );
 
                 return;
 
             }
 
-            for (const [pergunta, resposta] of entradas) {
+            const avisos = {
 
-                const bloco = document.createElement("div");
+                em_triagem:
+                    "O chatbot está realizando a triagem.",
 
-                bloco.className = "pergunta";
+                aguardando_humano:
+                    "Este chamado está disponível para atendimento humano.",
 
-                const titulo = document.createElement("strong");
+                em_atendimento:
+                    "Chamado assumido. O chatbot permanece em silêncio. " +
+                    "O envio de mensagens será habilitado na próxima fase.",
 
-                titulo.textContent =
-                    pergunta === "descricao_inicial"
-                        ? "Descrição inicial"
-                        : pergunta === "solicitacao_atendimento_humano"
-                            ? "Solicitação de atendimento humano"
-                            : pergunta;
+                finalizado:
+                    "Este atendimento foi encerrado."
 
-                const texto = document.createElement("p");
+            };
 
-                texto.textContent = resposta ?? "—";
+            definirTexto(
 
-                bloco.append(titulo, texto);
+                "aviso",
 
-                container.appendChild(bloco);
+                avisos[status] || "Status desconhecido."
 
-            }
+            );
 
         }
+
 
         function renderizarHistorico(historico) {
 
-            const mensagens = Array.isArray(historico)
-                ? historico
-                : [];
-
-            const assinatura = JSON.stringify(mensagens);
+            const assinatura = JSON.stringify(historico);
 
             if (assinatura === historicoAnterior) {
+
                 return;
+
             }
 
-            const container =
-                document.getElementById("historico");
+            const container = elemento("historico");
 
-            const primeiraCarga =
-                historicoAnterior === null;
+            const primeiraConsulta = historicoAnterior === null;
 
-            const pertoDoFinal =
+            const pertoDoFinal = (
+
                 container.scrollHeight -
+
                 container.scrollTop -
-                container.clientHeight < 80;
+
+                container.clientHeight
+
+            ) < 100;
 
             const posicaoAnterior = container.scrollTop;
 
@@ -657,12 +722,13 @@
 
             container.replaceChildren();
 
-            if (!mensagens.length) {
+            if (!historico.length) {
 
                 const vazio = document.createElement("p");
 
-                vazio.textContent =
-                    "Nenhuma mensagem registrada.";
+                vazio.className = "vazio";
+
+                vazio.textContent = "Nenhuma mensagem registrada.";
 
                 container.appendChild(vazio);
 
@@ -670,59 +736,64 @@
 
             }
 
-            for (const mensagem of mensagens) {
+            const autores = {
 
-                const bloco = document.createElement("div");
+                user: "Cliente",
 
-                const autor = document.createElement("div");
+                assistant: "Blip",
+
+                human: "Blipper",
+
+                system: "Sistema"
+
+            };
+
+            for (const mensagem of historico) {
+
+                const tipo = Object.hasOwn(
+                    autores,
+                    mensagem.role
+                ) ? mensagem.role : "system";
+
+                const caixa = document.createElement("div");
+
+                caixa.className = "mensagem " + tipo;
+
+                const autor = document.createElement("span");
 
                 autor.className = "autor";
 
-                if (mensagem.role === "user") {
+                autor.textContent = autores[tipo];
 
-                    bloco.className = "mensagem cliente";
+                const texto = document.createElement("div");
 
-                    autor.textContent = "Cliente";
+                texto.textContent = mensagem.content || "";
 
-                } else if (mensagem.role === "human") {
+                caixa.appendChild(autor);
 
-                    bloco.className = "mensagem humano";
+                caixa.appendChild(texto);
 
-                    autor.textContent = "Blipper";
+                if (mensagem.data) {
 
-                } else if (mensagem.role === "assistant") {
+                    const data = document.createElement("span");
 
-                    bloco.className = "mensagem bot";
+                    data.className = "data-mensagem";
 
-                    autor.textContent =
-                        "Blip · Triagem automática";
+                    data.textContent = formatarData(
+                        mensagem.data
+                    );
 
-                } else {
-
-                    bloco.className = "mensagem cliente";
-
-                    autor.textContent = "Registro do sistema";
+                    caixa.appendChild(data);
 
                 }
 
-                const conteudo =
-                    document.createElement("div");
-
-                conteudo.className = "conteudo-mensagem";
-
-                conteudo.textContent =
-                    mensagem.content ?? "";
-
-                bloco.append(autor, conteudo);
-
-                container.appendChild(bloco);
+                container.appendChild(caixa);
 
             }
 
-            if (primeiraCarga || pertoDoFinal) {
+            if (primeiraConsulta || pertoDoFinal) {
 
-                container.scrollTop =
-                    container.scrollHeight;
+                container.scrollTop = container.scrollHeight;
 
             } else {
 
@@ -732,157 +803,272 @@
 
         }
 
-        function renderizarChamado(chamado) {
 
-            document.getElementById("layout").hidden = false;
+        function renderizarInformacoes(informacoes) {
 
-            definirTexto(
-                "tituloChamado",
-                "Chamado #" + String(chamado.id).slice(0, 8)
+            const container = elemento("informacoes");
+
+            container.replaceChildren();
+
+            const registros = Object.entries(
+                informacoes || {}
             );
 
-            definirTexto("telefone", chamado.telefone);
+            if (!registros.length) {
 
-            definirTexto(
-                "categoria",
-                categorias[chamado.categoria]
-                    || chamado.categoria
-                    || "Não classificado"
-            );
+                const vazio = document.createElement("p");
 
-            definirTexto(
-                "criadoEm",
-                formatarData(chamado.criado_em)
-            );
+                vazio.className = "vazio";
 
-            definirTexto(
-                "atualizadoEm",
-                formatarData(chamado.atualizado_em)
-            );
+                vazio.textContent = "Nenhuma informação coletada.";
 
-            definirTexto(
-                "quantidadePerguntas",
-                (chamado.perguntas ?? 0) + " de 5"
-            );
+                container.appendChild(vazio);
 
-            definirTexto(
-                "motivo",
-                chamado.motivo_encaminhamento
-                    || "Ainda não encaminhado"
-            );
-
-            definirTexto(
-                "resumo",
-                chamado.resumo
-                    || "Resumo ainda não disponível."
-            );
-
-            const status =
-                document.getElementById("statusChamado");
-
-            status.className = "status";
-
-            if (Object.hasOwn(statusNomes, chamado.status)) {
-
-                status.classList.add(chamado.status);
+                return;
 
             }
 
-            status.textContent =
-                statusNomes[chamado.status]
-                || chamado.status
-                || "Desconhecido";
+            for (const [chave, valor] of registros) {
 
-            renderizarInformacoes(chamado.informacoes);
+                const bloco = document.createElement("div");
 
-            renderizarHistorico(chamado.historico);
+                bloco.className = "informacao";
+
+                const titulo = document.createElement("strong");
+
+                titulo.textContent = (
+
+                    chave === "descricao_inicial"
+
+                    ? "Descrição inicial"
+
+                    : chave === "solicitacao_atendimento_humano"
+
+                    ? "Solicitação de atendimento humano"
+
+                    : chave.replaceAll("_", " ")
+
+                );
+
+                const texto = document.createElement("p");
+
+                texto.textContent = (
+
+                    typeof valor === "object"
+
+                    ? JSON.stringify(valor)
+
+                    : String(valor ?? "-")
+
+                );
+
+                bloco.appendChild(titulo);
+
+                bloco.appendChild(texto);
+
+                container.appendChild(bloco);
+
+            }
 
         }
 
-        function exibirErro(mensagem) {
 
-            const erro = document.getElementById("erro");
+        function renderizarChamado(chamado) {
 
-            erro.textContent = mensagem;
+            chamadoAtual = chamado;
 
-            erro.hidden = false;
+            consultaValida = true;
+
+            definirTexto(
+
+                "tituloChamado",
+
+                "Chamado #" + chamado.id.substring(0, 8)
+
+            );
+
+            const status = elemento("statusChamado");
+
+            const statusConhecido = Object.hasOwn(
+
+                statusNomes,
+
+                chamado.status
+
+            );
+
+            status.textContent = statusConhecido
+
+                ? statusNomes[chamado.status]
+
+                : "Desconhecido";
+
+            status.className = "status " + (
+
+                statusConhecido
+
+                ? chamado.status
+
+                : "desconhecido"
+
+            );
+
+            definirTexto("telefone", chamado.telefone || "-");
+
+            definirTexto(
+
+                "categoria",
+
+                categoriasNomes[chamado.categoria]
+
+                || chamado.categoria
+
+                || "Não definida"
+
+            );
+
+            definirTexto(
+
+                "criadoEm",
+
+                formatarData(chamado.criado_em)
+
+            );
+
+            definirTexto(
+
+                "atualizadoEm",
+
+                formatarData(chamado.atualizado_em)
+
+            );
+
+            definirTexto(
+
+                "assumidoEm",
+
+                formatarData(chamado.assumido_em)
+
+            );
+
+            definirTexto(
+
+                "quantidadePerguntas",
+
+                chamado.perguntas ?? 0
+
+            );
+
+            definirTexto(
+
+                "motivo",
+
+                chamado.motivo_encaminhamento || "-"
+
+            );
+
+            definirTexto(
+
+                "resumo",
+
+                chamado.resumo || "Resumo ainda não disponível."
+
+            );
+
+            renderizarInformacoes(
+
+                chamado.informacoes || {}
+
+            );
+
+            renderizarHistorico(
+
+                chamado.historico || []
+
+            );
+
+            atualizarBotoes();
 
         }
 
-        async function carregarChamado() {
 
-            if (carregando || !chamadoId) return;
+        async function carregarChamado(forcar = false) {
+
+            if (!chamadoId || carregando) {
+
+                return false;
+
+            }
+
+            if (assumindo && !forcar) {
+
+                return false;
+
+            }
 
             carregando = true;
-
-            const conexao =
-                document.getElementById("conexao");
 
             try {
 
                 const resposta = await fetch(
+
                     "/api/chamados/" +
+
                     encodeURIComponent(chamadoId),
+
                     {
+
                         cache: "no-store",
+
                         signal: AbortSignal.timeout(10000)
+
                     }
+
                 );
 
                 if (resposta.status === 404) {
 
-                    document.getElementById("layout")
-                        .hidden = true;
+                    clearInterval(intervalo);
+
+                    chamadoAtual = null;
 
                     definirTexto(
+
                         "tituloChamado",
+
                         "Chamado não encontrado"
+
                     );
 
-                    clearInterval(atualizacaoAutomatica);
-
-                    throw new Error(
-                        "Chamado não encontrado."
-                    );
+                    throw new Error("Chamado não encontrado.");
 
                 }
 
                 if (!resposta.ok) {
 
                     throw new Error(
-                        "Falha na consulta. HTTP " +
-                        resposta.status
+
+                        "Não foi possível carregar o chamado."
+
                     );
 
                 }
 
                 const chamado = await resposta.json();
 
-                if (!chamado || chamado.id !== chamadoId) {
-
-                    throw new Error("Resposta inválida.");
-
-                }
-
                 renderizarChamado(chamado);
 
-                document.getElementById("erro").hidden = true;
-
-                conexao.textContent =
-                    "● Conectado ao servidor";
-
-                conexao.style.color = "#86efac";
+                return true;
 
             } catch (erro) {
 
-                conexao.textContent =
-                    "● Falha na atualização";
+                consultaValida = false;
 
-                conexao.style.color = "#fca5a5";
+                atualizarBotoes();
 
-                exibirErro(erro.message);
+                mostrarFeedback(erro.message, "erro");
 
-                console.error(erro);
+                return false;
 
             } finally {
 
@@ -892,27 +1078,182 @@
 
         }
 
-        if (chamadoId) {
 
-            carregarChamado();
+        async function assumirChamado() {
 
-            atualizacaoAutomatica =
-                setInterval(carregarChamado, 5000);
+            if (
+
+                assumindo ||
+
+                carregando ||
+
+                !consultaValida ||
+
+                !chamadoAtual ||
+
+                chamadoAtual.status !== "aguardando_humano"
+
+            ) {
+
+                return;
+
+            }
+
+            const confirmou = window.confirm(
+
+                "Deseja assumir este chamado para atendimento humano?"
+
+            );
+
+            if (!confirmou) {
+
+                return;
+
+            }
+
+            assumindo = true;
+
+            atualizarBotoes();
+
+            mostrarFeedback(
+
+                "Assumindo chamado...",
+
+                "info"
+
+            );
+
+            try {
+
+                const resposta = await fetch(
+
+                    "/api/chamados/" +
+
+                    encodeURIComponent(chamadoId) +
+
+                    "/assumir",
+
+                    {
+
+                        method: "POST",
+
+                        signal: AbortSignal.timeout(15000)
+
+                    }
+
+                );
+
+                const dados = await resposta.json();
+
+                if (!resposta.ok || !dados.sucesso) {
+
+                    throw new Error(
+
+                        dados.erro ||
+
+                        "Não foi possível assumir o chamado."
+
+                    );
+
+                }
+
+                chamadoAtual.status = dados.status;
+
+                chamadoAtual.assumido_em = dados.assumido_em;
+
+                const atualizado = await carregarChamado(true);
+
+                if (atualizado) {
+
+                    mostrarFeedback(
+
+                        "Chamado assumido com sucesso!",
+
+                        "sucesso"
+
+                    );
+
+                } else {
+
+                    mostrarFeedback(
+
+                        "Chamado assumido. A atualização dos detalhes está pendente.",
+
+                        "info"
+
+                    );
+
+                }
+
+            } catch (erro) {
+
+                const atualizado = await carregarChamado(true);
+
+                mostrarFeedback(
+
+                    erro.message +
+
+                    (atualizado
+
+                        ? " O estado do chamado foi atualizado."
+
+                        : " Consulte novamente o chamado."),
+
+                    "erro"
+
+                );
+
+            } finally {
+
+                assumindo = false;
+
+                atualizarBotoes();
+
+            }
+
+        }
+
+
+        elemento("btnAssumir").addEventListener(
+
+            "click",
+
+            assumirChamado
+
+        );
+
+
+        if (!chamadoId) {
+
+            definirTexto(
+
+                "tituloChamado",
+
+                "Chamado inválido"
+
+            );
+
+            mostrarFeedback(
+
+                "Nenhum identificador de chamado informado.",
+
+                "erro"
+
+            );
+
+            atualizarBotoes();
 
         } else {
 
-            definirTexto(
-                "tituloChamado",
-                "Nenhum chamado selecionado"
+            intervalo = setInterval(
+
+                () => carregarChamado(),
+
+                5000
+
             );
 
-            definirTexto("statusChamado", "Indisponível");
-
-            definirTexto("conexao", "Consulta indisponível");
-
-            exibirErro(
-                "Retorne ao painel e selecione um chamado."
-            );
+            carregarChamado();
 
         }
 
